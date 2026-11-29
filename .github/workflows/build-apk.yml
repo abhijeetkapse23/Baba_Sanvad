@@ -93,6 +93,12 @@ jobs:
             fs.writeFileSync('/tmp/phrases-' + lang + '-' + g + '.tsv', list.map(p => p.id + '\t' + p.text.replace(/\s+/g, ' ')).join('\n') + '\n');
             sets.push(lang + '-' + g); console.log(lang + '-' + g, list.length, 'phrases');
           }
+          // chants from www/bhajans.js: one spoken clip each (stage 4), in every language's voice folder
+          try {
+            const w = {}; new Function('window', fs.readFileSync('www/bhajans.js', 'utf8'))(w);
+            for (const set of sets) fs.appendFileSync('/tmp/phrases-' + set + '.tsv', (w.BHAJANS || []).map(b => 'bh_' + b.id + '\t' + b.speak).join('\n') + '\n');
+            console.log('chants', (w.BHAJANS || []).length);
+          } catch (e) { console.log('no chants file', e.message); }
           fs.writeFileSync('/tmp/sets.txt', sets.join('\n') + '\n');
           EOF
           node /tmp/extract.js

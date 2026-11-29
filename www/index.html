@@ -314,6 +314,41 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .chip.hi{transform:translateY(-16px)}
 .chip.on{background:var(--mor);color:#fff;box-shadow:0 10px 20px -8px rgba(12,74,67,.8)}
 .chip.s{font-size:1.3rem;min-width:0;padding:7px 12px 5px}
+/* ---- भजन आणि मंत्र ---- */
+.bh-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.bh-stage{display:inline-flex;align-items:center;gap:6px;background:var(--zendu-t);color:#7A5200;font-weight:800;border-radius:999px;padding:6px 14px;font-size:1rem}
+.bh-st4{display:flex;gap:5px}.bh-st4 i{width:26px;height:6px;border-radius:6px;background:var(--line)}.bh-st4 i.on{background:var(--zendu)}
+.bh-title{font:400 2.1rem/1.2 var(--disp);color:var(--ink);text-align:center;margin-top:4px}
+.bh-tr{text-align:center;color:var(--ink2);font-weight:700;letter-spacing:.02em}
+.bh-sub{text-align:center;color:var(--ink2);font-size:.95rem;margin-top:2px}
+.bh-main{display:flex;align-items:stretch;gap:12px;margin-top:14px;width:100%}
+.bh-top,.bh-row,.seg,.bh-lbl{width:100%}
+.taali{flex:none;width:112px;border:none;border-radius:30px;background:var(--hero);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:1.05rem;box-shadow:0 14px 26px -14px rgba(12,74,67,.9);transition:transform .08s,box-shadow .15s}
+.taali .fx{width:56px;height:56px}
+.taali small{font-weight:600;font-size:.8rem;opacity:.85}
+.taali.beat{transform:scale(1.06);box-shadow:0 0 0 8px var(--zendu),0 14px 26px -14px rgba(12,74,67,.9)}
+.contour{flex:1;min-width:0;min-height:210px;background:var(--white);border-radius:24px;box-shadow:var(--sh1);display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;justify-content:center;gap:4px 5px;padding:10px 8px}
+.contour.sm .syb b{min-width:30px;font-size:1.2rem;padding:6px 5px 4px}.contour.sm .syb small{font-size:.62rem}
+.syb{display:flex;flex-direction:column;align-items:center;transition:margin .3s}
+.syb b{display:block;min-width:40px;padding:8px 7px 6px;border-radius:14px;background:var(--mor-t);color:var(--mor);font:400 1.6rem/1.15 var(--disp);text-align:center;transition:all .15s}
+.syb small{font-size:.72rem;color:var(--ink2);margin-top:3px;font-weight:700}
+.syb.on b{background:var(--mor);color:#fff;transform:scale(1.12);box-shadow:0 8px 18px -8px rgba(12,74,67,.8)}
+.syb.mute b{background:#FFF4DA;color:#7A5200;outline:2px dashed var(--zendu);outline-offset:-2px}
+.syb.mute.on b{background:var(--zendu);color:#fff;outline:none;animation:glow 1s ease-in-out infinite}
+.bh-msg{text-align:center;font-weight:800;color:var(--ink);font-size:1.2rem;min-height:1.6em;margin:12px 0 6px}
+.bh-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.seg{display:flex;background:var(--mor-t);border-radius:16px;padding:4px;gap:4px}
+.seg button{flex:1;border:none;background:none;border-radius:12px;padding:10px 0;font-weight:800;color:var(--mor);font-size:1.05rem}
+.seg button.on{background:var(--white);box-shadow:var(--sh1)}
+.tog{border:none;border-radius:16px;padding:12px 10px;background:var(--white);box-shadow:var(--sh1);font-weight:800;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:8px;font-size:1rem}
+.tog.on{background:var(--mor);color:#fff}
+.bh-lbl{font-size:.85rem;font-weight:800;color:var(--ink2);margin:14px 2px 6px}
+.brk{position:fixed;inset:0;z-index:90;background:rgba(8,30,27,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:24px}
+.brk[hidden]{display:none}
+.brk video{width:220px;height:220px;border-radius:28px;object-fit:cover}
+.brk .orb2{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#9FE3D2,#2E8B78);transform:scale(.6);transition:transform 4s ease-in-out}
+.brk h4{font:400 1.7rem/1.2 var(--disp)}
+.brk .cnt2{font-size:1.1rem;opacity:.85}
 .tap{width:100%;min-height:116px;border-radius:28px;border:none;background:var(--hero);color:#fff;font-size:1.25rem;font-weight:800;box-shadow:0 18px 30px -16px rgba(12,74,67,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .1s}
 .tap small{font-weight:500;color:var(--mor-l);font-size:.9rem}
 .tap .fx{width:40px;height:40px}
@@ -524,6 +559,7 @@ window.addEventListener('load',function(){if(!window.__booted)showErr('App scrip
 <input type="file" id="pick" accept="image/*" style="display:none" />
 <input type="file" id="pickCam" accept="image/*" capture="environment" style="display:none" />
 
+<script src="bhajans.js"></script>
 <script>
 /*DATA_START*/
 /* One content pack per language. {a|b} = wording for a man | a woman. {me}, {f1}, {f2} = names typed in at setup. */
@@ -857,6 +893,7 @@ const STEPS=[
  {id:'breath',e:'🌬️',mr:tx('श्वास'),sub:'Breathing',min:tx('१ मि'),build:()=>[{type:'breath',n:5}]},
  {id:'mouth',e:'👄',mr:tx('तोंडाचे व्यायाम'),sub:'Lip, cheek and tongue exercises',min:tx('३ मि'),build:()=>onMoves(DATA.moves).map(v=>({type:'mouth',mv:v}))},
  {id:'props',e:'🥄',mr:tx('घरातील वस्तूंनी व्यायाम'),sub:'Mouth strength with everyday things',min:tx('४ मि'),build:b=>rot(onMoves(DATA.props),5,dayNo()+b).map(v=>({type:'mouth',mv:v}))},
+ {id:'bhajan',e:'🪔',mr:tx('भजन आणि मंत्र'),sub:'Sing familiar chants',min:tx('५ मि'),build:(b,L)=>bhSlides(rot(bhPool(L),2,dayNo()+b))},
  {id:'aum',e:'🕉️',mr:tx('ॐ सराव'),sub:'AUM voice practice',min:tx('२ मि'),build:()=>[{type:'aum',n:5}]},
  {id:'sound',e:'🗣️',mr:tx('स्वर आणि अक्षरे'),sub:'Sounds, with mouth shapes',min:tx('३ मि'),build:b=>rot(DATA.vowels,4,dayNo()+b).map(v=>drill(v,tx('ऐका. मग लांब, मोठ्याने ३ वेळा म्हणा.'),{m:v.m,tip:v.tip}))
      .concat(rot(DATA.syll,4,dayNo()+b).map(v=>drill(v,tx('हळू आणि स्पष्ट, ३ वेळा म्हणा.'),{long:1,m:v.m,tip:v.tip})))},
@@ -894,11 +931,11 @@ const STEPS=[
      return (b?rot(p,5,dayNo()+b*3):wk.concat(rot(rest,2,dayNo()))).map(s=>drill(s,tx('ऐका, सोबत म्हणा, मग एकट्याने. ५ वेळा.'),{long:1}))}}
 ];
 const LEVELS=[
- {n:1,mr:tx('आवाज'),sub:tx('श्वास, तोंड, स्वर आणि सोपे शब्द'),steps:['breath','mouth','aum','sound','auto','repeat','pick','melody']},
- {n:2,mr:tx('शब्द'),sub:tx('शब्द ओळखणे आणि नाव सांगणे'),steps:['breath','mouth','aum','sound','auto','repeat','melody','pick','yn','count','name']},
- {n:3,mr:tx('जोडशब्द'),sub:tx('दोन शब्द, वाचन आणि गट'),steps:['breath','mouth','aum','melody','pick','name','read','odd','twoword','cloze','script']},
- {n:4,mr:tx('वाक्ये'),sub:tx('वाक्य बनवणे, वर्णन आणि प्रश्नोत्तरे'),steps:['breath','aum','melody','name','read','describe','cloze','build','conv','orient','script']},
- {n:5,mr:tx('संवाद'),sub:tx('गप्पा, उलट शब्द आणि स्वतःचे बोलणे'),steps:['breath','aum','name','describe','opp','build','conv','orient','open','script']}
+ {n:1,mr:tx('आवाज'),sub:tx('श्वास, तोंड, स्वर आणि सोपे शब्द'),steps:['breath','mouth','aum','bhajan','sound','auto','repeat','pick','melody']},
+ {n:2,mr:tx('शब्द'),sub:tx('शब्द ओळखणे आणि नाव सांगणे'),steps:['breath','mouth','aum','bhajan','sound','auto','repeat','melody','pick','yn','count','name']},
+ {n:3,mr:tx('जोडशब्द'),sub:tx('दोन शब्द, वाचन आणि गट'),steps:['breath','mouth','aum','bhajan','melody','pick','name','read','odd','twoword','cloze','script']},
+ {n:4,mr:tx('वाक्ये'),sub:tx('वाक्य बनवणे, वर्णन आणि प्रश्नोत्तरे'),steps:['breath','aum','bhajan','melody','name','read','describe','cloze','build','conv','orient','script']},
+ {n:5,mr:tx('संवाद'),sub:tx('गप्पा, उलट शब्द आणि स्वतःचे बोलणे'),steps:['breath','aum','bhajan','name','describe','opp','build','conv','orient','open','script']}
 ];
 if(S.lang==='en')STEPS.forEach(s=>{s.sub='';if(s.id==='aum')s.e='🎶'});
 const stepOk=s=>s&&!isOff(s.id)&&!(s.id==='mouth'&&!onMoves(DATA.moves).length)&&!(s.id==='props'&&!onMoves(DATA.props).length);
@@ -923,11 +960,13 @@ function renderPractice(){
      <ol class="mala">${TS.map((s,i)=>`<li class="${done[s.id]?'done':''} ${s===nx?'next':''}"><button class="step" data-s="${s.id}"><span class="stile">${fx(s.e)}<span class="no">${N(i+1)}</span></span><span class="tx"><b>${s.mr}</b>${s.sub?`<small>${s.sub}</small>`:''}</span><span class="min">${s.min}</span><span class="chk">${ic('check')}</span></button></li>`).join('')}</ol>
      <div class="sec-h"><h2>${tx('इतर व्यायाम')}</h2><span>${N(others.length)}</span></div>
      <div class="xgrid">${others.map(s=>`<button data-s="${s.id}"><span class="e">${fx(s.e)}</span>${s.mr}</button>`).join('')}</div>
+     <button class="libcard" id="bhLib">${fx('🪔')}<span><b>${tx('भजन संग्रह')}</b><small style="display:block;font-weight:600;opacity:.75">${tx('आवडते भजन निवडून सुरात सराव')}</small></span>${ic('chev')}</button>
      <button class="libcard" id="lib">${fx('📚')}<span><b>${tx('सर्व शब्द आणि वाक्ये ऐका')}</b></span>${ic('chev')}</button>
      <div class="note">${fx('⚠️')}<span>${tx('सोपे वाटू लागले की वरची पातळी निवडा; अवघड वाटले तर खालची. सगळे एकदम करायची गरज नाही. थकवा, चक्कर किंवा घाम आल्यास लगेच थांबा.')}</span></div></div>`;
 }
 $('practice').addEventListener('click',e=>{
   if(e.target.closest('#lib'))return openLib();
+  if(e.target.closest('#bhLib'))return openBhLib();
   const lb=e.target.closest('[data-lv]');if(lb||e.target.closest('#lvUp')){S.level=lb?+lb.dataset.lv:LV()+1;S.lvDays=0;save();$('practice').scrollTop=0;return renderPractice()}
   if(e.target.closest('#startAll')){const done=dayRec().steps;const TS=todaySteps(),nx=TS.find(s=>!done[s.id])||TS[0];return startStep(nx.id,true)}
   const b=e.target.closest('[data-s]');if(b)startStep(b.dataset.s,false)});
@@ -1298,6 +1337,92 @@ document.addEventListener('click',e=>{const el=$('setup');if(!el||el.hidden||!el
 });
 
 /* ================= phone back button ================= */
+/* ================= भजन आणि मंत्र (melodic chant practice) =================
+   Data lives in bhajans.js. Four stages per chant: sing along -> last word silent -> second half silent -> spoken rhythm. */
+const BH=()=>(window.BHAJANS||[]).filter(b=>!isOff('bh_'+b.id));
+const BH_SEMI={'-3':-5,'-2':-3,'-1':-1,0:0,1:2,2:4,3:5,4:7,5:9,6:11,7:12},BH_SA=138.6;
+const bhFreq=d=>BH_SA*Math.pow(2,(BH_SEMI[d]||0)/12);
+const BH_STAGES=[tx('सोबत गा'),tx('शेवटचा शब्द तुम्ही म्हणा'),tx('अर्धी ओळ तुम्ही म्हणा'),tx('तालात बोला')];
+const BH_HINT=[tx('ऐका आणि सोबत गा. डाव्या हाताने ताल धरा.'),tx('पिवळा शब्द तुम्ही स्वतः गा.'),tx('पिवळी अर्धी ओळ तुम्ही स्वतः गा.'),tx('आता गाणे नाही. हळू, तालात बोला.')];
+function bhSlides(list){return list.reduce((a,item)=>a.concat([1,2,3,4].map(st=>({type:'bhj',item:item,stage:st}))),[])}
+function bhPool(L){const all=BH();return all.filter(b=>b.lv<=(L<=1?1:L<=3?2:3))}
+/* harmonium-like note: reedy sawtooth through a soft filter */
+function bhNote(f,dur,vol){try{const a=ac(),t=a.currentTime,g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1700;
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol||.16,t+.05);g.gain.setValueAtTime(vol||.16,t+Math.max(.06,dur-.12));g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  [[1,'sawtooth',.55],[2,'sine',.35],[1.003,'sawtooth',.4]].forEach(p=>{const o=a.createOscillator(),og=a.createGain();o.type=p[1];o.frequency.value=f*p[0];og.gain.value=p[2];o.connect(og);og.connect(lp);o.start(t);o.stop(t+dur+.05)});
+  lp.connect(g);g.connect(a.destination)}catch(e){}}
+function manjira(){try{const a=ac(),t=a.currentTime,n=a.sampleRate*.25|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  const s=a.createBufferSource(),hp=a.createBiquadFilter(),g=a.createGain();hp.type='highpass';hp.frequency.value=5200;g.gain.value=.22;s.buffer=b;s.connect(hp);hp.connect(g);g.connect(a.destination);s.start(t)}catch(e){}}
+let bhDr=null;
+function bhDroneOn(){bhDroneOff();try{const a=ac(),g=a.createGain(),t=a.currentTime;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(.09,t+.8);g.connect(a.destination);
+  const os=[[BH_SA/2,1],[BH_SA*0.75,.55],[BH_SA,.7],[BH_SA*2,.25]].map(p=>{const o=a.createOscillator(),og=a.createGain();o.type='triangle';o.frequency.value=p[0];og.gain.value=p[1];o.connect(og);og.connect(g);o.start();return o});
+  bhDr={g:g,os:os}}catch(e){}}
+function bhDroneOff(){if(!bhDr)return;const d=bhDr;bhDr=null;try{const t=ac().currentTime;d.g.gain.cancelScheduledValues(t);d.g.gain.setValueAtTime(d.g.gain.value,t);d.g.gain.linearRampToValueAtTime(0.0001,t+.4);d.os.forEach(o=>o.stop(t+.5))}catch(e){}}
+/* 30-second breathing break (uses the breathing video when the app has it) */
+function bhBreak(){let el=$('brk');if(!el){el=document.createElement('div');el.id='brk';el.className='brk';document.body.appendChild(el);
+  el.addEventListener('click',e=>{if(e.target.closest('#brkX'))bhBreakEnd()})}
+  stopAll();bhDroneOff();clearInterval(el._t);let left=30;
+  el.innerHTML=`${VIDS.breath?'<video src="video/breath.mp4" autoplay loop muted playsinline></video>':'<div class="orb2" id="orb2"></div>'}<h4 id="brkC">${tx('श्वास घ्या…')}</h4><div class="cnt2" id="brkN">${N(left)}</div>
+   <button class="btn" id="brkX" style="min-width:200px">${tx('पुरे, पुढे चला')}</button>`;el.hidden=false;
+  let ph=0;const step=()=>{const o=$('orb2');ph=(ph+1)%10;if(ph===0||ph===4){$('brkC').textContent=ph===0?tx('श्वास घ्या…'):tx('हळू सोडा… फूऽऽऽ');if(o)o.style.transform=ph===0?'scale(1)':'scale(.6)'}};
+  setTimeout(()=>{const o=$('orb2');if(o)o.style.transform='scale(1)'},50);
+  el._t=setInterval(()=>{left--;step();const n=$('brkN');if(n)n.textContent=N(Math.max(0,left));if(left<=0)bhBreakEnd()},1000)}
+function bhBreakEnd(){const el=$('brk');if(el&&!el.hidden){clearInterval(el._t);el.hidden=true;return true}return false}
+RENDER.bhj=function(sl,body){
+  const b=sl.item,st=sl.stage,n=b.syl.length,tempo=S.bhTempo||0.8,beatMs=()=>Math.round(760/(S.bhTempo||0.8));
+  const dropN=b.drop||(n>=6?2:1),muteFrom=st===2?n-dropN:st===3?Math.ceil(n/2):n;
+  const rid='bhs_'+b.id,hasRec=()=>!!DB.mem['voice:'+rid];
+  /* gentle 5-minute reminder, once per practice run */
+  if(run&&!run.bhT){run.bhT=Date.now()}
+  if(run&&!run.bhRest&&Date.now()-run.bhT>5*60000){run.bhRest=1;setTimeout(bhBreak,400)}
+  const top=v=>st===4?24:(7-Math.max(-3,Math.min(7,v)))*(n>6?8:13)+4;
+  body.innerHTML=`<div class="bh-top"><span class="bh-stage">🪔 ${tx('टप्पा')} ${N(st)}/${N(4)}: ${BH_STAGES[st-1]}</span><span class="bh-st4">${[1,2,3,4].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('')}</span></div>
+   <div class="bh-title">${b.mr}</div><div class="bh-tr">${b.tr}</div><div class="bh-sub">${b.sub}${b.tune?` · ${tx('चाल')}: ${b.tune}`:''}</div>
+   <div class="bh-main"><button class="taali" id="bhTap">${fx('👏')}<span>${tx('टाळी')}</span><small>${tx('डाव्या हाताने')}</small></button>
+     <div class="contour ${n>6?'sm':''}">${b.syl.map((s,i)=>`<div class="syb ${i>=muteFrom?'mute':''}" data-i="${i}" style="margin-top:${top(s[2])}px"><b>${s[0]}</b><small>${s[1]}</small></div>`).join('')}</div></div>
+   <div class="bh-msg" id="bhMsg">${BH_HINT[st-1]}</div>
+   <div class="bh-row"><button class="btn primary big" id="bhPlay">${ic('play')}<span>${st===4?tx('ऐका आणि बोला'):tx('चाल सुरू करा')}</span></button><button class="btn big" id="bhFull">${ic('redo')}<span>${tx('पूर्ण ऐका')}</span></button></div>
+   <div class="bh-lbl">${tx('गती')}</div><div class="seg" id="bhSeg">${[0.6,0.8,1].map(v=>`<button data-t="${v}" class="${v===tempo?'on':''}">${v===1?'1.0':v}x</button>`).join('')}</div>
+   <div class="bh-row"><button class="tog ${S.bhDrone?'on':''}" id="bhDr">${fx('🎶')}${tx('तंबोरा')}</button><button class="tog ${S.bhClick!==0?'on':''}" id="bhCl">${fx('🔔')}${tx('मंजिरी')}</button></div>
+   <div class="bh-row"><button class="tog" id="bhRec">${fx('🎙️')}<span>${hasRec()?tx('आवाज पुन्हा रेकॉर्ड करा'):tx('घरच्यांचा आवाज रेकॉर्ड करा')}</span></button><button class="tog" id="bhBrk">${fx('😮‍💨')}${tx('विश्रांती')}</button></div>`;
+  const blocks=[...body.querySelectorAll('.syb')],pad=$('bhTap'),msg=$('bhMsg');
+  const light=i=>blocks.forEach((x,j)=>x.classList.toggle('on',j===i));
+  const flash=()=>{pad.classList.add('beat');setTimeout(()=>pad.classList.remove('beat'),140)};
+  let timers=[];const stop=()=>{timers.forEach(clearTimeout);timers=[];light(-1);stopAll()};
+  cleanups.push(()=>{timers.forEach(clearTimeout);bhDroneOff()});
+  const at=(fn,ms)=>timers.push(setTimeout(fn,ms));
+  /* plays the line once; silent from `from` on (the patient sings those); returns the length in ms */
+  const line=(from,sing)=>{let t=0;const bm=beatMs();b.syl.forEach((s,i)=>{const d=s[3]*bm;
+      at(()=>{light(i);flash();if(S.bhClick!==0)manjira();if(sing&&i<from)bhNote(bhFreq(s[2]),d/1000*.95)},t);t+=d});
+    at(()=>light(-1),t+120);return t};
+  const play=async(full)=>{stop();if(S.bhDrone)bhDroneOn();
+    if(st===4&&!full){msg.textContent=tx('आधी ऐका…');await say('bh_'+b.id,b.speak);msg.textContent=tx('आता तुम्ही तालात बोला');const L=line(n,false);at(()=>msg.textContent=tx('छान! पुन्हा करायचे तर पुन्हा दाबा.'),L+300);return}
+    if(full||st===1){
+      if(hasRec()&&st===1){msg.textContent=tx('घरच्यांच्या आवाजात ऐका आणि सोबत गा');say(rid,b.speak);line(n,false);return}
+      msg.textContent=full?tx('पूर्ण चाल ऐका'):BH_HINT[0];const L=line(n,true);
+      if(st===1&&!full)at(()=>{msg.textContent=tx('पुन्हा, या वेळी सोबत गा');line(n,true)},L+900);
+      return}
+    msg.textContent=BH_HINT[st-1];const L=line(muteFrom,true);at(()=>msg.textContent=tx('छान! पुन्हा करायचे तर पुन्हा दाबा.'),L+300)};
+  $('bhPlay').onclick=()=>play(false);$('bhFull').onclick=()=>play(true);
+  pad.onclick=()=>{flash();manjira();if(navigator.vibrate)navigator.vibrate(12)};
+  $('bhSeg').onclick=e=>{const x=e.target.closest('[data-t]');if(!x)return;S.bhTempo=+x.dataset.t;save();body.querySelectorAll('#bhSeg button').forEach(k=>k.classList.toggle('on',k===x))};
+  $('bhDr').onclick=e=>{S.bhDrone=!S.bhDrone;save();e.currentTarget.classList.toggle('on',!!S.bhDrone);if(S.bhDrone)bhDroneOn();else bhDroneOff()};
+  $('bhCl').onclick=e=>{S.bhClick=S.bhClick===0?1:0;save();e.currentTarget.classList.toggle('on',S.bhClick!==0)};
+  $('bhBrk').onclick=()=>{stop();bhBreak()};
+  $('bhRec').onclick=e=>{stop();const btn=e.currentTarget;recToggle(btn,v=>{DB.set('voice:'+rid,v);toast(tx('आवाज जतन केला'));btn.querySelector('span')&&(btn.querySelector('span').textContent=tx('आवाज पुन्हा रेकॉर्ड करा'))},20000)};
+  setTimeout(()=>{if(run&&run.slides[run.i]===sl)play(false)},700)};
+/* chant library: pick any chant and practise its four stages */
+function openBhLib(){let el=$('bhlib');if(!el){el=document.createElement('div');el.id='bhlib';el.className='exsel';document.body.appendChild(el);
+  el.addEventListener('click',e=>{if(e.target.closest('#bhlX'))return closeBhLib();const r=e.target.closest('[data-bh]');if(!r)return;
+    const it=(window.BHAJANS||[]).find(x=>x.id===r.dataset.bh);closeBhLib();if(it)startBh([it])})}
+  const LV=[tx('छोटे जप (२–५ अक्षरे)'),tx('भजनाचे गजर'),tx('रोजची वाक्ये, भजनाच्या चालीत')];
+  el.innerHTML=`<div class="exh"><h3>${tx('भजन संग्रह')}</h3><button id="bhlX" aria-label="close">${ic('x')}</button></div><div class="exb">
+   <p class="exp">${tx('कोणतेही भजन निवडा. प्रत्येक भजन चार टप्प्यांत: सोबत गाणे, शेवटचा शब्द, अर्धी ओळ आणि तालात बोलणे.')}</p>
+   ${[1,2,3].map(l=>`<h5>${LV[l-1]}</h5>`+BH().filter(b=>b.lv===l).map(b=>`<button class="exrow on" data-bh="${b.id}">${fx(l===3?'💬':'🪔')}<span class="t">${b.mr}<small>${b.tr}${b.tune?' · '+tx('चाल')+': '+b.tune:''}</small></span>${ic('chev','chev')}</button>`).join('')).join('')}</div>`;
+  el.hidden=false}
+function closeBhLib(){const el=$('bhlib');if(el&&!el.hidden){el.hidden=true;return true}return false}
+function startBh(list){try{ac()}catch(e){}const st=STEPS.find(s=>s.id==='bhajan');run={st:st,slides:bhSlides(list),i:0,session:false,batch:0,t0:Date.now()};showSlide()}
 /* ---- exercises the family has switched off, and the safety notice ---- */
 const isOff=id=>!!(S.off&&S.off[id]);
 const onMoves=a=>(a||[]).filter(v=>!isOff(v.id));
@@ -1322,7 +1447,8 @@ function openEx(){let el=$('exsel');if(!el){el=document.createElement('div');el.
    <div class="exb"><p class="exp">${tx('बंद केलेले व्यायाम रोजच्या सरावात येणार नाहीत. कधीही पुन्हा चालू करता येतात.')}</p>
    <h5>${tx('सरावाचे टप्पे')}</h5>${STEPS.map(s=>row(s.id,s.e,s.mr,s.sub)).join('')}
    <h5>${tx('तोंडाचे व्यायाम')}</h5>${DATA.moves.map(v=>row(v.id,v.e||'👄',v.mr,v.sub)).join('')}
-   <h5>${tx('घरातील वस्तूंनी व्यायाम')}</h5>${(DATA.props||[]).map(v=>row(v.id,v.e||'🥄',v.mr,v.sub,v.care)).join('')}</div>`;
+   <h5>${tx('घरातील वस्तूंनी व्यायाम')}</h5>${(DATA.props||[]).map(v=>row(v.id,v.e||'🥄',v.mr,v.sub,v.care)).join('')}
+   <h5>${tx('भजन आणि मंत्र')}</h5>${(window.BHAJANS||[]).map(v=>row('bh_'+v.id,'🪔',v.mr,v.tr)).join('')}</div>`;
   el.hidden=false}
 function closeEx(){const el=$('exsel');if(el&&!el.hidden){el.hidden=true;if(view==='practice')renderPractice();if(S.setup&&!S.tour)setTimeout(showTour,300);return true}return false}
 /* first-run tour for the family: 5 short screens, also opened from settings */
@@ -1343,7 +1469,7 @@ function drawTour(){const s=TOUR[tourI],last=tourI===TOUR.length-1;
    <div class="trow"><button class="btn" data-t="skip">${tx('वगळा')}</button><button class="btn primary" data-t="next">${last?tx('सुरू करा'):tx('पुढे')}</button></div></div>`}
 function endTour(){const el=$('tour');if(el)el.hidden=true;if(!S.tour){S.tour=1;save()}}
 function goBack(){
-  if(closeDisc())return;if(closeEx())return;
+  if(bhBreakEnd())return;if(closeBhLib())return;if(closeDisc())return;if(closeEx())return;
   {const t=$('tour');if(t&&!t.hidden){endTour();return}}
   if(closeSheet())return;
   const su=$('setup');if(su&&!su.hidden){if(S.setup)closeSetup();return}
