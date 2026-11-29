@@ -6,9 +6,8 @@ on:
   workflow_dispatch:
 
 env:
-  # Natural-sounding Marathi voice used to pre-build the audio clips.
-  # Male: mr-IN-ManoharNeural   Female: mr-IN-AarohiNeural
-  TTS_VOICE: mr-IN-ManoharNeural
+  APP_NAME: Baba Sanvad
+  APP_ID: com.abhijeet.babasanvad
   TTS_RATE: "-8%"
 
 jobs:
@@ -19,21 +18,19 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js 20
+      - name: Set up Node.js 22 (Capacitor 8)
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
-      - name: Set up JDK 17 (Capacitor 6 / SDK 34)
+      - name: Set up JDK 21 (Capacitor 8 / Android 16, API 36)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
-      - name: Set up Pre-Cached Gradle 8.7
+      - name: Set up Gradle caching
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
 
       - name: Set up Python (for voice generation)
         uses: actions/setup-python@v5
@@ -45,21 +42,24 @@ jobs:
           mkdir -p www/audio
           # index.html may live in the repo root or in www/ - both work
           if [ -f index.html ]; then cp index.html www/index.html; fi
-          # real human recordings committed to audio/ in the repo root are used as-is
-          if [ -d audio ]; then cp -n audio/* www/audio/ 2>/dev/null || true; fi
           test -f www/index.html || { echo "index.html not found (put it in www/ or the repo root)"; exit 1; }
+          # real human recordings committed under audio/<language>-<m|f>/ are used as-is
+          if [ -d audio ]; then cp -rn audio/. www/audio/ 2>/dev/null || true; fi
 
-      - name: Add Marathi typefaces (Tiro Devanagari Marathi + Anek Devanagari)
+      - name: Add typefaces (Marathi, Hindi and Latin)
         continue-on-error: true
         run: |
           mkdir -p www/fonts /tmp/fonts
           cd /tmp/fonts && npm init -y >/dev/null
-          npm install --silent @fontsource/tiro-devanagari-marathi @fontsource/anek-devanagari
+          npm install --silent @fontsource/tiro-devanagari-marathi @fontsource/tiro-devanagari-hindi @fontsource/anek-devanagari
           F=node_modules/@fontsource
           OUT="$GITHUB_WORKSPACE/www/fonts"
           cp $F/tiro-devanagari-marathi/files/tiro-devanagari-marathi-devanagari-400-normal.woff2 "$OUT/tiro.woff2" || true
+          cp $F/tiro-devanagari-hindi/files/tiro-devanagari-hindi-devanagari-400-normal.woff2 "$OUT/tiro-hi.woff2" || true
+          cp $F/tiro-devanagari-marathi/files/tiro-devanagari-marathi-latin-400-normal.woff2 "$OUT/tiro-lat.woff2" || true
           for w in 500 700 800; do
             cp $F/anek-devanagari/files/anek-devanagari-devanagari-$w-normal.woff2 "$OUT/anek-$w.woff2" || true
+            cp $F/anek-devanagari/files/anek-devanagari-latin-$w-normal.woff2 "$OUT/anek-lat-$w.woff2" || true
           done
           ls -la "$OUT"
 
@@ -67,12 +67,18 @@ jobs:
         uses: actions/cache@v4
         with:
           path: www/audio
-          key: baba-audio-${{ env.TTS_VOICE }}-${{ github.run_id }}
+          # separate caches: clips made with the licensed Azure service never mix with the free test-tool clips
+          key: audio-${{ secrets.AZURE_SPEECH_KEY != '' && 'azure' || 'edge' }}-v1-${{ github.run_id }}
           restore-keys: |
-            baba-audio-${{ env.TTS_VOICE }}-
+            audio-${{ secrets.AZURE_SPEECH_KEY != '' && 'azure' || 'edge' }}-v1-
 
-      - name: Generate natural Marathi voice clips (audio/<id>.mp3)
+      - name: Generate voice clips for every language (audio/<language>-<m|f>/<id>.mp3)
         continue-on-error: true
+        env:
+          # Optional: add these two repository secrets to use the official, licensed Azure Speech service.
+          # Without them the build falls back to the unofficial edge-tts tool (fine for family testing, not for a public release).
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
         run: |
           pip install --quiet edge-tts
           cat > /tmp/extract.js <<'EOF'
@@ -80,59 +86,129 @@ jobs:
           const html = fs.readFileSync('www/index.html', 'utf8');
           const m = html.match(/\/\*DATA_START\*\/([\s\S]*?)\/\*DATA_END\*\//);
           if (!m) { console.error('DATA block not found'); process.exit(1); }
-          const list = new Function(m[1] + ';return allAudio(DATA,[]);')();
-          fs.writeFileSync('/tmp/phrases.tsv', list.map(p => p.id + '\t' + p.text).join('\n') + '\n');
-          console.log(list.length + ' phrases');
+          const api = new Function(m[1] + ';return {PACKS,buildData,allAudio};')();
+          const sets = [];
+          for (const lang of Object.keys(api.PACKS)) for (const g of ['m', 'f']) {
+            const list = api.allAudio(api.buildData(lang, g, {}), []);
+            fs.writeFileSync('/tmp/phrases-' + lang + '-' + g + '.tsv', list.map(p => p.id + '\t' + p.text.replace(/\s+/g, ' ')).join('\n') + '\n');
+            sets.push(lang + '-' + g); console.log(lang + '-' + g, list.length, 'phrases');
+          }
+          fs.writeFileSync('/tmp/sets.txt', sets.join('\n') + '\n');
           EOF
           node /tmp/extract.js
           cat > /tmp/gen.sh <<'EOF'
           #!/bin/bash
-          id="${1%%$'\t'*}"; text="${1#*$'\t'}"; out="www/audio/$id.mp3"
+          id="${1%%$'\t'*}"; text="${1#*$'\t'}"; out="www/audio/$SET/$id.mp3"
           # never overwrite a real recording or a clip that already exists
           [ -s "$out" ] && exit 0
-          for try in 1 2 3; do
-            edge-tts --voice "$TTS_VOICE" --rate="$TTS_RATE" --text "$text" --write-media "$out" >/dev/null 2>&1 && [ -s "$out" ] && exit 0
-            rm -f "$out"; sleep 2
+          for try in 1 2 3 4; do
+            if [ -n "$AZURE_SPEECH_KEY" ]; then
+              esc=$(printf '%s' "$text" | sed 's/&/\&amp;/g;s/</\&lt;/g;s/>/\&gt;/g')
+              ssml="<speak version='1.0' xml:lang='${VOICE:0:5}'><voice name='$VOICE'><prosody rate='$TTS_RATE'>$esc</prosody></voice></speak>"
+              curl -sf -X POST "https://$AZURE_SPEECH_REGION.tts.speech.microsoft.com/cognitiveservices/v1" \
+                -H "Ocp-Apim-Subscription-Key: $AZURE_SPEECH_KEY" -H "Content-Type: application/ssml+xml" \
+                -H "X-Microsoft-OutputFormat: audio-24khz-48kbitrate-mono-mp3" -H "User-Agent: bolsetu-build" \
+                --data "$ssml" -o "$out" && [ -s "$out" ] && exit 0
+            else
+              edge-tts --voice "$VOICE" --rate="$TTS_RATE" --text "$text" --write-media "$out" >/dev/null 2>&1 && [ -s "$out" ] && exit 0
+            fi
+            rm -f "$out"; sleep $((try * 3))
           done
-          echo "failed: $id"
+          echo "failed: $SET/$id"
           exit 0
           EOF
           chmod +x /tmp/gen.sh
-          xargs -d '\n' -P 6 -n 1 /tmp/gen.sh < /tmp/phrases.tsv || true
-          echo "Voice clips in app: $(ls www/audio | wc -l) of $(wc -l < /tmp/phrases.tsv) (missing ones fall back to the phone voice)"
+          voice_for() {
+            case "$1" in
+              mr-m) echo mr-IN-ManoharNeural ;; mr-f) echo mr-IN-AarohiNeural ;;
+              hi-m) echo hi-IN-MadhurNeural ;;  hi-f) echo hi-IN-SwaraNeural ;;
+              en-m) echo en-US-GuyNeural ;;     en-f) echo en-US-JennyNeural ;;
+            esac
+          }
+          PAR=8; if [ -n "$AZURE_SPEECH_KEY" ]; then PAR=3; fi
+          while read -r set; do
+            export SET="$set" VOICE="$(voice_for "$set")"
+            if [ -z "$VOICE" ]; then echo "no voice configured for $set"; continue; fi
+            mkdir -p "www/audio/$set"
+            xargs -d '\n' -P "$PAR" -n 1 /tmp/gen.sh < "/tmp/phrases-$set.tsv" || true
+            echo "$set: $(ls www/audio/$set | wc -l) of $(wc -l < /tmp/phrases-$set.tsv) clips (missing ones fall back to the phone voice)"
+          done < /tmp/sets.txt
+          du -sh www/audio
 
-      - name: Initialize Capacitor 6 and TTS Plugin v5
+      - name: Initialize Capacitor 8 (targets Android 16, API 36) and the speech plugin
         run: |
           npm init -y
-          npm install @capacitor/core@6.1.2 @capacitor/cli@6.1.2 @capacitor/android@6.1.2 @capacitor-community/text-to-speech@5.0.0
-          printf '{"appId":"com.abhijeet.babasanvad","appName":"Baba Sanvad","webDir":"www"}\n' > capacitor.config.json
+          npm install @capacitor/core@^8.3.2 @capacitor/cli@^8.3.2 @capacitor/android@^8.3.2 @capacitor-community/text-to-speech@^8.0.0 @capacitor/app@^8.0.0
+          # insetsHandling "css": Capacitor passes the status-bar / gesture-bar sizes to the page as --safe-area-inset-* variables
+          printf '{"appId":"%s","appName":"%s","webDir":"www","plugins":{"SystemBars":{"insetsHandling":"css","style":"LIGHT"}}}\n' "$APP_ID" "$APP_NAME" > capacitor.config.json
           npx cap add android
           npx cap sync android
 
-      - name: Add microphone + speech permissions to the Android manifest
+      - name: Add microphone, camera and speech permissions to the Android manifest
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          # microphone: record family voice + AUM voice meter; camera: the practice mirror
-          # queries: needed by the text-to-speech plugin on Android 11+
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <queries>\n        <intent>\n            <action android:name="android.intent.action.TTS_SERVICE" />\n        </intent>\n    </queries>\n</manifest>#' "$M"
+          # microphone: record family voice + voice meter; camera: the practice mirror
+          # queries: text-to-speech plugin, and the camera app for "Add a photo > Camera" (Android 11+ hides apps not listed here)
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <queries>\n        <intent>\n            <action android:name="android.intent.action.TTS_SERVICE" />\n        </intent>\n        <intent>\n            <action android:name="android.media.action.IMAGE_CAPTURE" />\n        </intent>\n    </queries>\n</manifest>#' "$M"
           # keep the app upright
           sed -i '0,/android:name=".MainActivity"/s//android:name=".MainActivity" android:screenOrientation="portrait"/' "$M"
           cat "$M"
 
-      - name: Keep the same signing key between builds
+      - name: App icon
+        run: |
+          # icon files are made from branding/ (see branding/README); they replace Capacitor's default icon
+          if [ -d branding/res ]; then cp -r branding/res/. android/app/src/main/res/; fi
+          ls android/app/src/main/res/mipmap-xxxhdpi || true
+
+      - name: Version number (goes up by one with every build)
+        run: |
+          G=android/app/build.gradle
+          sed -i -E "s/versionCode[ =]+[0-9]+/versionCode = ${{ github.run_number }}/; s/versionName[ =]+\"[^\"]*\"/versionName = \"1.0.${{ github.run_number }}\"/" $G
+          grep -nE "versionCode|versionName|targetSdk|minSdk" $G android/variables.gradle || true
+
+      - name: Keep the same test signing key between builds
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: baba-debug-keystore-v1
 
-      - name: Build Debug APK Using Pre-Installed Gradle
+      - name: Build the test APK (for installing directly on a phone)
+        working-directory: ./android
+        # Maven Central sometimes answers "429 Too Many Requests"; wait and try again (downloaded files are kept between tries)
+        run: |
+          for n in 1 2 3 4; do
+            ./gradlew assembleDebug --no-daemon && exit 0
+            echo "Build attempt $n failed, retrying in $((n*45)) seconds"; sleep $((n*45))
+          done
+          exit 1
+
+      - name: Build the signed Play Store bundle (AAB)
+        # needs the repository secret UPLOAD_KEY: line 1 = password, the rest = the upload keystore in base64
+        env:
+          UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
+        if: env.UPLOAD_KEY != ''
         working-directory: ./android
         run: |
-          gradle assembleDebug --no-daemon --stacktrace
+          printf '%s\n' "$UPLOAD_KEY" | head -n1 | tr -d '\r\n ' > /tmp/kp
+          printf '%s\n' "$UPLOAD_KEY" | tail -n +2 | tr -d '\r\n ' | base64 -d > /tmp/upload.jks
+          KP=$(cat /tmp/kp)
+          ./gradlew bundleRelease --no-daemon --stacktrace \
+            -Pandroid.injected.signing.store.file=/tmp/upload.jks \
+            -Pandroid.injected.signing.store.password="$KP" \
+            -Pandroid.injected.signing.key.alias=upload \
+            -Pandroid.injected.signing.key.password="$KP"
+          rm -f /tmp/kp /tmp/upload.jks
+          ls -la app/build/outputs/bundle/release/
 
-      - name: Upload Compiled APK for Download
+      - name: Upload the test APK
         uses: actions/upload-artifact@v4
         with:
-          name: Baba-Sanvad-Android-APK
+          name: Baba-Sanvad-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
+      - name: Upload the Play Store bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: echoSignal-PlayStore-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: ignore
