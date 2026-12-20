@@ -18,6 +18,7 @@ env:
   APP_NAME: ${{ inputs.edition == 'public' && 'echoSignal' || 'Baba Sanvad' }}
   APP_ID: ${{ inputs.edition == 'public' && 'com.abhijeet.echosignal' || 'com.abhijeet.babasanvad' }}
   ART: ${{ inputs.edition == 'public' && 'echoSignal' || 'Baba-Sanvad' }}
+  HAS_UPLOAD_KEY: ${{ secrets.UPLOAD_KEY != '' || (secrets.KEYSTORE_BASE64 != '' && secrets.KEYSTORE_PASSWORD != '') }}
   TTS_RATE: "-8%"
 
 jobs:
@@ -211,21 +212,34 @@ jobs:
           exit 1
 
       - name: Build the signed Play Store bundle (AAB)
-        # needs the repository secret UPLOAD_KEY: line 1 = password, the rest = the upload keystore in base64
+        # Needs the upload key as repository secrets, either:
+        #  - KEYSTORE_BASE64 and KEYSTORE_PASSWORD (the same two secrets Time Pulse uses: the text of
+        #    KEYSTORE_BASE64.txt and password.txt from its "upload-key-KEEP-PRIVATE" download), or
+        #  - UPLOAD_KEY: line 1 = password, the rest = the upload keystore in base64.
+        # Key alias "upload"; the key and the keystore share one password.
         env:
           UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
-        if: env.UPLOAD_KEY != ''
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        if: env.HAS_UPLOAD_KEY == 'true'
         working-directory: ./android
         run: |
-          printf '%s\n' "$UPLOAD_KEY" | head -n1 | tr -d '\r\n ' > /tmp/kp
-          printf '%s\n' "$UPLOAD_KEY" | tail -n +2 | tr -d '\r\n ' | base64 -d > /tmp/upload.jks
-          KP=$(cat /tmp/kp)
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            # password.txt holds "KEYSTORE_PASSWORD=..."; accept it with or without that prefix
+            KP=$(printf '%s' "$KEYSTORE_PASSWORD" | head -n1 | tr -d '\r\n ')
+            KP=${KP#KEYSTORE_PASSWORD=}
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > /tmp/upload.jks
+          else
+            KP=$(printf '%s\n' "$UPLOAD_KEY" | head -n1 | tr -d '\r\n ')
+            printf '%s\n' "$UPLOAD_KEY" | tail -n +2 | tr -d '\r\n ' | base64 -d > /tmp/upload.jks
+          fi
+          echo "::add-mask::$KP"
           ./gradlew bundleRelease --no-daemon --stacktrace \
             -Pandroid.injected.signing.store.file=/tmp/upload.jks \
             -Pandroid.injected.signing.store.password="$KP" \
             -Pandroid.injected.signing.key.alias=upload \
             -Pandroid.injected.signing.key.password="$KP"
-          rm -f /tmp/kp /tmp/upload.jks
+          rm -f /tmp/upload.jks
           ls -la app/build/outputs/bundle/release/
 
       - name: Upload the test APK

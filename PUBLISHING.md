@@ -8,7 +8,10 @@ language and family at first launch, and shows the safety notice before first us
 
 1. **Google Play developer account** at play.google.com/console: one-time fee of US$25.
    A personal account needs identity verification (government ID, phone number, address).
-2. **Upload key.** Make a keystore once and keep it safe (if it's lost, Google can reset it, slowly):
+2. **Upload key.** Easiest: reuse Time Pulse's key. Open the Time Pulse build that made
+   "upload-key-KEEP-PRIVATE", download it, and add two repository secrets here (Settings →
+   Secrets and variables → Actions): `KEYSTORE_BASE64` = the text of KEYSTORE_BASE64.txt, and
+   `KEYSTORE_PASSWORD` = the text of password.txt. Or make a new keystore once and keep it safe (if it's lost, Google can reset it, slowly):
    ```
    keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
    ```
