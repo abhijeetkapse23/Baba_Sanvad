@@ -1,13 +1,23 @@
-name: Build Baba Sanvad Android APK
+name: Build Android app (Baba Sanvad or echoSignal)
 
+# A push builds the family app (Baba Sanvad), as before.
+# For the public app, run it by hand: Actions > this workflow > Run workflow > edition: public.
 on:
   push:
     branches: [ "main", "master" ]
   workflow_dispatch:
+    inputs:
+      edition:
+        description: "family = Baba Sanvad for Baba; public = echoSignal for anyone (Play Store)"
+        type: choice
+        options: [ "family", "public" ]
+        default: "family"
 
 env:
-  APP_NAME: Baba Sanvad
-  APP_ID: com.abhijeet.babasanvad
+  EDITION: ${{ inputs.edition || 'family' }}
+  APP_NAME: ${{ inputs.edition == 'public' && 'echoSignal' || 'Baba Sanvad' }}
+  APP_ID: ${{ inputs.edition == 'public' && 'com.abhijeet.echosignal' || 'com.abhijeet.babasanvad' }}
+  ART: ${{ inputs.edition == 'public' && 'echoSignal' || 'Baba-Sanvad' }}
   TTS_RATE: "-8%"
 
 jobs:
@@ -45,6 +55,12 @@ jobs:
           test -f www/index.html || { echo "index.html not found (put it in www/ or the repo root)"; exit 1; }
           # real human recordings committed under audio/<language>-<m|f>/ are used as-is
           if [ -d audio ]; then cp -rn audio/. www/audio/ 2>/dev/null || true; fi
+          # public edition: no built-in family names, setup screen and safety notice on first run
+          if [ "$EDITION" = "public" ]; then
+            sed -i "s/const EDITION='family';/const EDITION='public';/; s#<title>[^<]*</title>#<title>echoSignal</title>#" www/index.html
+            grep -q "const EDITION='public';" www/index.html || { echo "could not switch to the public edition"; exit 1; }
+          fi
+          echo "Edition: $EDITION ($APP_NAME, $APP_ID)"
 
       - name: Add typefaces (Marathi, Hindi and Latin)
         continue-on-error: true
@@ -68,9 +84,10 @@ jobs:
         with:
           path: www/audio
           # separate caches: clips made with the licensed Azure service never mix with the free test-tool clips
-          key: audio-${{ secrets.AZURE_SPEECH_KEY != '' && 'azure' || 'edge' }}-v1-${{ github.run_id }}
+          # the public edition keeps its own cache, so it never picks up family-only clips
+          key: audio-${{ inputs.edition == 'public' && 'public-' || '' }}${{ secrets.AZURE_SPEECH_KEY != '' && 'azure' || 'edge' }}-v1-${{ github.run_id }}
           restore-keys: |
-            audio-${{ secrets.AZURE_SPEECH_KEY != '' && 'azure' || 'edge' }}-v1-
+            audio-${{ inputs.edition == 'public' && 'public-' || '' }}${{ secrets.AZURE_SPEECH_KEY != '' && 'azure' || 'edge' }}-v1-
 
       - name: Generate voice clips for every language (audio/<language>-<m|f>/<id>.mp3)
         continue-on-error: true
@@ -80,6 +97,11 @@ jobs:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
         run: |
+          # the public app only ships clips from the licensed Azure service; without it the phone's own voice is used
+          if [ "$EDITION" = "public" ] && [ -z "$AZURE_SPEECH_KEY" ]; then
+            echo "Public edition without AZURE_SPEECH_KEY: no voice clips made, the app uses the phone's own voice"
+            exit 0
+          fi
           pip install --quiet edge-tts
           cat > /tmp/extract.js <<'EOF'
           const fs = require('fs');
@@ -209,12 +231,12 @@ jobs:
       - name: Upload the test APK
         uses: actions/upload-artifact@v4
         with:
-          name: Baba-Sanvad-APK
+          name: ${{ env.ART }}-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload the Play Store bundle
         uses: actions/upload-artifact@v4
         with:
-          name: echoSignal-PlayStore-AAB
+          name: ${{ env.ART }}-PlayStore-AAB
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: ignore
